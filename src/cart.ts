@@ -1,5 +1,5 @@
 /** Paste the Cloudflare Worker URL here, without a trailing slash. */
-export const WORKER_URL = "";
+export const WORKER_URL = "https://free.leonkrieger599.workers.dev";
 
 export type ItemStatus = "added" | "skipped" | "failed";
 

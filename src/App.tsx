@@ -201,7 +201,7 @@ export function App() {
       <header className="header">
         <div className="wrap header-row">
           <a className="brand" href="#catalog" onClick={() => setView("home")}>
-            <span className="mark">PS</span>
+            <img className="logo" src={`${import.meta.env.BASE_URL}logo.png`} alt="" width={40} height={40} />
             <span>
               <strong>consolecheat</strong>
               <small>{t("unofficial")}</small>
@@ -320,7 +320,10 @@ export function App() {
       )}
       <footer className="footer">
         <div className="wrap footer-row">
-          <p className="muted">consolecheat · free games and demos. Payments stay on PlayStation.</p>
+          <p className="muted footer-brand">
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width={22} height={22} />
+            consolecheat · free games and demos. Payments stay on PlayStation.
+          </p>
           <a href="https://consolecheat.com/">{t("more")} <ExternalLink size={14} /></a>
         </div>
       </footer>
