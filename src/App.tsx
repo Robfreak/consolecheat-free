@@ -10,7 +10,7 @@ const THEME_KEY = "consolecheat-theme";
 const PAGE = 24;
 const BATCH = 4;
 
-type LogLine = { sku: string; name: string; status: "added" | "skipped" | "failed" };
+type LogLine = { sku: string; name: string; status: "added" | "skipped" | "failed"; message?: string };
 
 function flag(code: string): string {
   return `${import.meta.env.BASE_URL}flags/${code}.svg`;
@@ -150,7 +150,7 @@ export function App() {
           const row = bySku.get(item.sku);
           const status = row?.status ?? "failed";
           nextCounts[status] += 1;
-          setLog((current) => [{ sku: item.sku, name: item.name, status }, ...current].slice(0, 40));
+          setLog((current) => [{ sku: item.sku, name: item.name, status, message: row?.message }, ...current].slice(0, 40));
         }
         setCounts({ ...nextCounts });
         index += batch.length;
@@ -186,7 +186,7 @@ export function App() {
       const result = await addBatch({ token, region, skus: [item.sku] });
       const status = result.results[0]?.status ?? "failed";
       setCounts((current) => ({ ...current, [status]: current[status] + 1 }));
-      setLog((current) => [{ sku: item.sku, name: item.name, status }, ...current].slice(0, 40));
+      setLog((current) => [{ sku: item.sku, name: item.name, status, message: result.results[0]?.message }, ...current].slice(0, 40));
       if (result.authFailed) setNote(t("authFail"));
       if (result.cartFull) setNote(t("cartFull"));
     } catch {
@@ -277,7 +277,12 @@ export function App() {
               </div>
               {note ? <p className="warn">{note}</p> : null}
               <div className="log">
-                {log.map((line) => <div key={`${line.sku}-${line.status}`} className={line.status === "added" ? "ok" : line.status === "skipped" ? "warn" : "bad"}>{line.name}</div>)}
+                {log.map((line) => (
+                  <div key={`${line.sku}-${line.status}`} className={line.status === "added" ? "ok" : line.status === "skipped" ? "warn" : "bad"}>
+                    {line.name}
+                    {line.status === "added" ? ` · ${t("added")}` : line.status === "skipped" ? ` · ${t("skipped")}` : line.message ? ` · ${line.message}` : ""}
+                  </div>
+                ))}
               </div>
             </section>
           </div>

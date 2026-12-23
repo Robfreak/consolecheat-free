@@ -20,6 +20,8 @@ const ALLOWED = new Set([
 const MAX_SKUS = 4;
 const PAUSE_MS = 280;
 const skuCache = new Map();
+const skuResolveCache = new Map();
+let localeCache = null;
 
 function corsHeaders(origin) {
   const headers = {
@@ -92,6 +94,63 @@ async function catalogSkus(region) {
   return null;
 }
 
+async function regionLocale(region) {
+  if (!localeCache) {
+    localeCache = new Map();
+    for (const base of CATALOGS) {
+      try {
+        const response = await fetch(`${base}index.json`, { headers: { Accept: "application/json" } });
+        if (!response.ok) continue;
+        const rows = await response.json();
+        if (!Array.isArray(rows)) continue;
+        for (const row of rows) {
+          if (row && typeof row.id === "string" && typeof row.locale === "string") localeCache.set(row.id, row.locale);
+        }
+        if (localeCache.size) break;
+      } catch {
+        /* try the next catalog host */
+      }
+    }
+  }
+  return localeCache.get(region) || "en";
+}
+
+function isFreeSku(sku) {
+  const price = sku?.display_price ?? sku?.price;
+  if (price === 0 || price === "0") return true;
+  const text = String(price ?? "").trim().toLowerCase();
+  if (!text) return false;
+  if (/free|kostenlos|gratuit|gratis|無料|免费|免費|grátis|бесплатно|ücretsiz/.test(text)) return true;
+  const digits = text.replace(/[^\d.,]/g, "");
+  return digits === "0" || digits === "0.00" || digits === "0,00" || digits === "0.0";
+}
+
+async function resolveCartSku(region, sku) {
+  const key = `${region}:${sku}`;
+  const cached = skuResolveCache.get(key);
+  if (cached) return cached;
+  let resolved = sku;
+  try {
+    const locale = await regionLocale(region);
+    const country = region.toUpperCase();
+    const lang = locale.split("-")[0].toLowerCase() || "en";
+    const url = `https://store.playstation.com/store/api/chihiro/00_09_000/container/${country}/${lang}/999/${encodeURIComponent(sku)}`;
+    const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" } });
+    if (response.ok) {
+      const data = await response.json();
+      const options = Array.isArray(data?.skus) ? data.skus : [];
+      const free = options.find((entry) => typeof entry?.id === "string" && entry.id.startsWith(sku) && isFreeSku(entry));
+      const fallback = data?.default_sku;
+      const chosen = free || (fallback && typeof fallback.id === "string" && fallback.id.startsWith(sku) && isFreeSku(fallback) ? fallback : null);
+      if (chosen) resolved = chosen.id;
+    }
+  } catch {
+    resolved = sku;
+  }
+  skuResolveCache.set(key, resolved);
+  return resolved;
+}
+
 async function postAdd(token, sku) {
   const response = await fetch(ENDPOINT, {
     method: "POST",
@@ -155,8 +214,9 @@ async function handleAdd(request, origin) {
     if (index > 0) await pause();
     if (authFailed || cartFull) break;
     const sku = skus[index];
+    const cartSku = await resolveCartSku(input.region, sku);
     let payload;
-    try { payload = await postAdd(token, sku); } catch {
+    try { payload = await postAdd(token, cartSku); } catch {
       results.push({ sku, status: "failed", message: "Could not reach PlayStation." });
       continue;
     }
