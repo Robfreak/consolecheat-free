@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ExternalLink, Moon, Sun } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import { addBatch, checkoutUrl, WORKER_URL } from "./cart";
 import { loadCatalog, loadRegions, type Item, type RegionInfo } from "./catalog";
 import { detectLang, translate, type Key, type Lang } from "./i18n";
@@ -26,7 +26,7 @@ function countryName(lang: Lang, id: string, fallback: string): string {
 
 export function App() {
   const [lang, setLang] = useState<Lang>("en");
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light" | "blue">("dark");
   const [view, setView] = useState(location.hash === "#guides" ? "guides" : "home");
   const [regions, setRegions] = useState<RegionInfo[]>([]);
   const [region, setRegion] = useState("us");
@@ -50,7 +50,8 @@ export function App() {
 
   useEffect(() => {
     setLang(detectLang());
-    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    const current = document.documentElement.dataset.theme;
+    setTheme(current === "light" || current === "blue" ? current : "dark");
     setToken(sessionStorage.getItem(TOKEN_KEY) ?? "");
     setDraft(sessionStorage.getItem(TOKEN_KEY) ?? "");
     loadRegions()
@@ -106,9 +107,11 @@ export function App() {
   const slice = visible.slice(safePage * PAGE, safePage * PAGE + PAGE);
   const selected = regions.find((entry) => entry.id === region);
 
-  function applyTheme(next: "dark" | "light") {
+  function applyTheme(next: "dark" | "light" | "blue") {
     document.documentElement.dataset.theme = next;
     localStorage.setItem(THEME_KEY, next);
+    const color = next === "light" ? "#f7f4ee" : next === "blue" ? "#050a14" : "#07090e";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
     setTheme(next);
   }
 
@@ -210,10 +213,15 @@ export function App() {
           <nav className="nav">
             <a className="chip" href="#guides" onClick={() => setView("guides")}>{t("guides")}</a>
             <a className="chip" href="https://avatar.consolecheat.com/">{t("avatar")}</a>
-            <button type="button" className="chip" aria-label={t("theme")} onClick={() => applyTheme(theme === "dark" ? "light" : "dark")}>
-              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-              <span className="hide-sm">{theme === "dark" ? t("light") : t("dark")}</span>
-            </button>
+            <label className="sr-only" htmlFor="theme">{t("theme")}</label>
+            <select id="theme" className="select" aria-label={t("theme")} value={theme} onChange={(event) => {
+              const next = event.target.value;
+              if (next === "dark" || next === "light" || next === "blue") applyTheme(next);
+            }}>
+              <option value="dark">{t("dark")}</option>
+              <option value="light">{t("light")}</option>
+              <option value="blue">{t("blue")}</option>
+            </select>
             <select className="select" aria-label="Language" value={lang} onChange={(event) => {
               const next = event.target.value === "de" ? "de" : "en";
               localStorage.setItem("consolecheat-free-lang", next);
