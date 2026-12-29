@@ -102,7 +102,7 @@ h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; margin: 8px 0; }
 .lede, .muted { color: var(--muted); }
 .grid { display: grid; gap: 16px; }
 .cards { grid-template-columns: 1fr; }
-@media (min-width: 900px) { .cards { grid-template-columns: 340px 1fr; } }
+@media (min-width: 900px) { .cards { grid-template-columns: minmax(420px, 480px) 1fr; } }
 .panel {
   border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 16px;
 }
@@ -123,14 +123,20 @@ h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; margin: 8px 0; }
 .log div { padding: 4px 0; border-top: 1px solid var(--line); }
 .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
 .footer { border-top: 1px solid var(--line); margin-top: 32px; padding: 24px 0 40px; }
-.flag { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+.flag { width: 28px; height: 20px; flex: none; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
 .region { position: relative; }
-.region-btn, .region-item { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; }
+.region-btn, .region-item { width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; }
+.region-btn { min-height: 48px; padding: 8px 12px; font-size: 16px; }
 .region-list {
-  position: absolute; z-index: 30; left: 0; right: 0; margin-top: 4px; max-height: 280px; overflow: auto;
-  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 4px;
+  position: absolute; z-index: 40; left: 0; top: calc(100% + 6px);
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(70vh, 560px); overflow: auto;
+  display: grid; grid-template-columns: 1fr; gap: 2px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 8px;
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.75);
 }
-.region-item { border: 0; background: transparent; min-height: 36px; border-radius: 8px; }
+@media (min-width: 720px) { .region-list { grid-template-columns: 1fr 1fr; } }
+.region-item { border: 0; background: transparent; min-height: 46px; padding: 8px 10px; border-radius: 8px; font-size: 15px; }
 .region-item[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); }
 .guides { display: grid; gap: 12px; padding-bottom: 32px; }
 .guides li { margin: 6px 0; }
