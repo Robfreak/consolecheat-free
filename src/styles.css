@@ -71,7 +71,7 @@ img { max-width: 100%; }
 
 .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
 .header {
-  position: sticky; top: 0; z-index: 20;
+  position: sticky; top: 0; z-index: 50;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(12px);
@@ -102,6 +102,7 @@ h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; margin: 8px 0; }
 .lede, .muted { color: var(--muted); }
 .grid { display: grid; gap: 16px; }
 .cards { grid-template-columns: 1fr; }
+.cards:has(.region-list) { position: relative; z-index: 30; }
 @media (min-width: 900px) { .cards { grid-template-columns: minmax(420px, 480px) 1fr; } }
 .panel {
   border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 16px;
@@ -124,7 +125,9 @@ h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; margin: 8px 0; }
 .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
 .footer { border-top: 1px solid var(--line); margin-top: 32px; padding: 24px 0 40px; }
 .flag { width: 28px; height: 20px; flex: none; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
-.region { position: relative; }
+.region { position: relative; z-index: 2; }
+.panel:has(.region-list),
+.panel:has(.region-list):hover { z-index: 3; transform: none; }
 .region-btn, .region-item { width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; }
 .region-btn { min-height: 48px; padding: 8px 12px; font-size: 16px; }
 .region-list {
